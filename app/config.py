@@ -46,6 +46,10 @@ class AppSettings:
     reminder_poll_seconds: int
     enable_background_workers: bool
     log_level: str
+    razorpay_key_id: str = ""
+    razorpay_key_secret: str = ""
+    razorpay_webhook_secret: str = ""
+    openai_api_key: str = ""
 
     @classmethod
     def from_env(cls, env_file: Optional[str] = ".env") -> "AppSettings":
@@ -83,6 +87,10 @@ class AppSettings:
             .lower()
             in {"1", "true", "yes"},
             log_level=os.getenv("LOG_LEVEL", "INFO").upper(),
+            razorpay_key_id=os.getenv("RAZORPAY_KEY_ID", "").strip(),
+            razorpay_key_secret=os.getenv("RAZORPAY_KEY_SECRET", "").strip(),
+            razorpay_webhook_secret=os.getenv("RAZORPAY_WEBHOOK_SECRET", "").strip(),
+            openai_api_key=os.getenv("OPENAI_API_KEY", "").strip(),
         )
 
     def get_whatsapp_token_for_tenant(self, tenant_id: str) -> str:
@@ -105,6 +113,9 @@ class TenantConfig:
         self.phone_number_id: str = str(raw.get("phone_number_id", "")).strip()
         self.business: Dict[str, Any] = raw["business"]
         self.scheduling: Dict[str, Any] = raw.get("scheduling", {})
+        self.booking_mode: str = str(raw.get("booking_mode", "slot"))
+        self.pricing: Dict[str, Any] = raw.get("pricing", {})
+        self.payment: Dict[str, Any] = raw.get("payment", {})
         self.guardrails: List[Dict[str, Any]] = raw.get("guardrails", [])
         self.resources: List[Dict[str, Any]] = raw.get("resources", [])
         self.intake_steps: List[Dict[str, Any]] = raw.get("intake_steps", [])
@@ -154,6 +165,8 @@ class TenantConfig:
             "calendar_id": res.get("calendar_id", "primary"),
             "extra_info": res.get("extra_info", ""),
             "schedule": res.get("schedule", {}),
+            "capacity": int(res.get("capacity", 1)),
+            "rates": res.get("rates", {}),
         }
 
     def list_resources(self) -> List[Dict[str, Any]]:

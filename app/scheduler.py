@@ -80,7 +80,9 @@ class ReminderScheduler:
             tid = row["tenant_id"]
             tenant = self.registry.get(tid)
             if not tenant:
-                self.db.mark_reminder_status(reminder_id, "failed", f"Unknown tenant {tid}")
+                self.db.mark_reminder_status(
+                    tid, reminder_id, "failed", f"Unknown tenant {tid}"
+                )
                 continue
 
             offset_h = int(row["offset_hours"])
@@ -125,7 +127,7 @@ class ReminderScheduler:
                     template_language=tpl_cfg.get("language_code", "en"),
                     template_params=template_params,
                 )
-                self.db.mark_reminder_status(reminder_id, "sent")
+                self.db.mark_reminder_status(tid, reminder_id, "sent")
                 results.append(
                     {
                         "tenant_id": tid,
@@ -135,7 +137,7 @@ class ReminderScheduler:
                     }
                 )
             except Exception as exc:
-                self.db.mark_reminder_status(reminder_id, "failed", str(exc))
+                self.db.mark_reminder_status(tid, reminder_id, "failed", str(exc))
                 results.append(
                     {
                         "tenant_id": tid,

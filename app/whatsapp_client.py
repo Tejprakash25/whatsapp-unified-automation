@@ -136,6 +136,23 @@ class WhatsAppClient:
         summary = f"📄 *{filename}*\n{caption}\n🔗 {document_url}".strip()
         return await self._dispatch(tenant, to_phone, "document", summary, payload)
 
+    async def send_image(
+        self,
+        tenant: TenantConfig,
+        to_phone: str,
+        image_url: str,
+        caption: str = "",
+    ) -> Dict[str, Any]:
+        payload = {
+            "messaging_product": "whatsapp",
+            "recipient_type": "individual",
+            "to": to_phone,
+            "type": "image",
+            "image": {"link": image_url, "caption": caption[:1024]},
+        }
+        summary = f"🖼️ {caption}\n🔗 {image_url}".strip()
+        return await self._dispatch(tenant, to_phone, "image", summary, payload)
+
     async def send_buttons(
         self,
         tenant: TenantConfig,

@@ -1,0 +1,176 @@
+{
+  "tenant_id": "hotel_demo",
+  "niche": "independent_hotel",
+  "phone_number_id": "100000000000005",
+  "ota_commission_pct": 20,
+  "booking_mode": "inquiry_or_capacity",
+  "business": {
+    "name": "Goodlad Twinstars Lakeview Retreat",
+    "tagline": "A 45-room independent resort in Lonavala",
+    "timezone": "Asia/Kolkata",
+    "currency": "INR",
+    "currency_symbol": "₹",
+    "address": "Old Mumbai-Pune Highway, Lonavala, Maharashtra 410401",
+    "google_maps_url": "https://maps.google.com/?q=Lonavala+Maharashtra",
+    "reception_phone": "+91-90000-00005",
+    "business_hours": {"start": "08:00", "end": "21:00"},
+    "booking_label": "Stay Request",
+    "resource_label": "Room Category",
+    "hours_display": "Daily: 8:00 AM – 9:00 PM"
+  },
+  "scheduling": {
+    "reminder_offsets_hours": [24, 2]
+  },
+  "pricing": {
+    "check_in_key": "check_in",
+    "check_out_key": "check_out",
+    "quantity_key": "rooms"
+  },
+  "payment": {
+    "provider": "razorpay",
+    "advance_percent": 25
+  },
+  "guardrails": [],
+  "resources": [
+    {
+      "id": "deluxe_room",
+      "name": "Deluxe Room",
+      "category": "Rooms",
+      "subtitle": "Garden-facing king or twin room",
+      "capacity": 24,
+      "rates": {"weekday": 8500, "weekend": 10500},
+      "fee": 8500,
+      "slot_minutes": 1440,
+      "calendar_id": "primary",
+      "extra_info": "Rates are per room, per night, before applicable taxes."
+    },
+    {
+      "id": "pool_view_suite",
+      "name": "Pool View Suite",
+      "category": "Suites",
+      "subtitle": "Larger suite with a private balcony",
+      "capacity": 12,
+      "rates": {"weekday": 14500, "weekend": 17500},
+      "fee": 14500,
+      "slot_minutes": 1440,
+      "calendar_id": "primary",
+      "extra_info": "Rates are per suite, per night, before applicable taxes."
+    },
+    {
+      "id": "family_cottage",
+      "name": "Family Cottage",
+      "category": "Cottages",
+      "subtitle": "Two-bedroom cottage for families",
+      "capacity": 9,
+      "rates": {"weekday": 19000, "weekend": 23000},
+      "fee": 19000,
+      "slot_minutes": 1440,
+      "calendar_id": "primary",
+      "extra_info": "Rates are per cottage, per night, before applicable taxes."
+    }
+  ],
+  "intake_steps": [
+    {
+      "key": "resource_id",
+      "label": "Room Type",
+      "field_type": "resource",
+      "prompt": "Which room category would you like?",
+      "required": true
+    },
+    {
+      "key": "check_in",
+      "label": "Check-in Date",
+      "field_type": "date",
+      "prompt": "What is your check-in date? (For example, `tomorrow` or `5 Jan 2027`.)",
+      "required": true
+    },
+    {
+      "key": "check_out",
+      "label": "Check-out Date",
+      "field_type": "date",
+      "prompt": "What is your check-out date?",
+      "required": true
+    },
+    {
+      "key": "guests",
+      "label": "Guests",
+      "field_type": "number",
+      "prompt": "How many guests will be staying?",
+      "required": true,
+      "validation": {"min": 1, "max": 60}
+    },
+    {
+      "key": "rooms",
+      "label": "Rooms",
+      "field_type": "number",
+      "prompt": "How many rooms do you need?",
+      "required": true,
+      "validation": {"min": 1, "max": 24, "handoff_if_gte": 5}
+    },
+    {
+      "key": "full_name",
+      "label": "Guest Name",
+      "field_type": "text",
+      "prompt": "What name should we put on the stay request?",
+      "required": true,
+      "validation": {"min_length": 2}
+    }
+  ],
+  "post_intake_actions": [
+    {"type": "book_slot"},
+    {"type": "create_payment_link", "provider": "razorpay", "advance_percent": 25},
+    {
+      "type": "send_asset",
+      "title": "Goodlad Twinstars Property Photos",
+      "urls": [
+        "https://images.unsplash.com/photo-1566073771259-6a8506099945.jpg?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1572331165267-854da2b10ccc.jpg?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "caption": "A look around the retreat and pool."
+    },
+    {"type": "notify_staff", "event": "direct_stay_request"}
+  ],
+  "faqs": [
+    {
+      "id": "room_rates",
+      "keywords": ["room", "rate", "price", "deluxe", "suite", "cottage", "stay"],
+      "question": "Rooms and Rates",
+      "answer": "Deluxe Rooms start at ₹8,500 on weekdays and ₹10,500 on weekends. Pool View Suites start at ₹14,500 and Family Cottages at ₹19,000 per night. Rates are before applicable taxes; availability is confirmed by the team.",
+      "media_urls": ["https://images.unsplash.com/photo-1611892440504-42a792e24d32.jpg?auto=format&fit=crop&w=1200&q=80"]
+    },
+    {
+      "id": "pool_amenities",
+      "keywords": ["pool", "amenities", "swimming", "garden", "activities"],
+      "question": "Pool and Amenities",
+      "answer": "Guests can enjoy the outdoor pool, landscaped garden, indoor games, and complimentary parking. Pool access is included for registered guests.",
+      "media_urls": ["https://images.unsplash.com/photo-1572331165267-854da2b10ccc.jpg?auto=format&fit=crop&w=1200&q=80"]
+    },
+    {
+      "id": "food_dining",
+      "keywords": ["food", "dining", "restaurant", "veg", "non-veg", "vegetarian"],
+      "question": "Food and Dining",
+      "answer": "The on-site dining room serves vegetarian and non-vegetarian Indian dishes. Please tell our team about dietary needs before arrival.",
+      "media_urls": ["https://images.unsplash.com/photo-1517248135467-4c7edcad34c4.jpg?auto=format&fit=crop&w=1200&q=80"]
+    },
+    {
+      "id": "check_times",
+      "keywords": ["check in", "check-in", "check out", "check-out", "arrival", "departure"],
+      "question": "Check-in and Check-out",
+      "answer": "Standard check-in is 1:00 PM and check-out is 10:00 AM. Early check-in and late check-out depend on availability; please ask the front desk."
+    },
+    {
+      "id": "location",
+      "keywords": ["location", "address", "directions", "lonavala", "reach"],
+      "question": "Location and Directions",
+      "answer": "We are on the Old Mumbai-Pune Highway in Lonavala, Maharashtra. Open directions: https://maps.google.com/?q=Lonavala+Maharashtra",
+      "media_urls": ["https://images.unsplash.com/photo-1510798831971-661eb04b3739.jpg?auto=format&fit=crop&w=1200&q=80"]
+    }
+  ],
+  "handoff": {
+    "trigger_keywords": ["group booking", "corporate outing", "corporate", "wedding", "function", "manager", "human", "call me"],
+    "emergency_keywords": [],
+    "emergency_notice": "",
+    "staff_alert_webhook_url": ""
+  },
+  "whatsapp_templates": {}
+}

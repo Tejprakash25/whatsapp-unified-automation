@@ -1,6 +1,6 @@
 # Multi-Tenant WhatsApp Automation Engine ("One Core Engine, Many Niches")
 
-Production-ready, multi-tenant **WhatsApp Cloud API** lead qualification, structured intake, and appointment scheduling engine built with **Python FastAPI + SQLite (WAL Mode / Postgres-ready)**. Onboard **any local business** (Real Estate, Preschool, Clinic, Salon, Coaching, Gym, Dental) purely by dropping a new `tenants/<tenant_id>.json` file — with **zero core code changes**.
+Production-ready, multi-tenant **WhatsApp Cloud API** lead qualification, structured intake, and appointment scheduling engine built with **Python FastAPI + SQLite (WAL Mode / Postgres-ready)**. Onboard businesses including independent hotels by adding a `tenants/<tenant_id>.json` file.
 
 ---
 
@@ -43,6 +43,7 @@ Production-ready, multi-tenant **WhatsApp Cloud API** lead qualification, struct
 ```text
 whatsapp-unified-automation/
 ├── tenants/
+│   ├── hotel_demo.json         # Goodlad Twinstars 45-room direct booking demo
 │   ├── real_estate.json         # Skyline Realty Group (Buy/Rent, BHK, Budget, Locality -> Site Visit + Brochure)
 │   ├── preschool.json           # Little Sprouts Montessori (Parent/Child/Age/Program -> Campus Tour + Fee Sheet)
 │   └── clinic.json              # Apex Care Clinic & Diagnostics (Refactored onto generic schema + Medical Guardrail)
@@ -107,12 +108,15 @@ python3 scripts/simulate_webhook.py --interactive --tenant real_estate --secret 
 All admin routes require `-H "X-Admin-Key: <ADMIN_API_KEY>"` and accept `?tenant_id=<id>` (or `X-Tenant-ID` header):
 
 - `GET /admin/tenants` — List all loaded tenants, niches, and WhatsApp `phone_number_id`s
+- `GET /admin/metrics?tenant_id=hotel_demo&days=30` — Tenant-scoped inquiry, direct revenue, advance, handoff, and OTA-savings KPIs
+- `GET /owner/dashboard?tenant_id=hotel_demo` — Browser dashboard; HTTP Basic username is the tenant ID and password is `ADMIN_API_KEY`
 - `POST /admin/tenants/reload` — Hot-reload new `tenants/*.json` files without restarting the server
 - `GET /admin/schedule?tenant_id=real_estate&date=2026-11-20` — Tenant-scoped daily schedule summary JSON
 - `GET /admin/schedule/export.csv?tenant_id=clinic` — Download tenant-scoped CSV including `collected_data_json`
 - `GET /admin/handoffs?tenant_id=preschool` — List open human handoffs for that business
 - `POST /admin/handoffs/{phone}/resume?tenant_id=preschool` — Resume bot replies after staff finishes chatting
 - `POST /admin/reminders/run?tenant_id=real_estate` — Trigger due reminder dispatch on demand
+- `POST /webhooks/razorpay` — Verify Razorpay payment-link events using `RAZORPAY_WEBHOOK_SECRET`
 
 ---
 
@@ -122,5 +126,5 @@ All admin routes require `-H "X-Admin-Key: <ADMIN_API_KEY>"` and accept `?tenant
 docker compose up -d --build
 ```
 1. Place Nginx or Caddy in front of port `8000` with HTTPS enabled.
-2. In `.env`, set `WHATSAPP_MODE=live`, configure `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, and either a shared System User token (`WHATSAPP_ACCESS_TOKEN`) or per-tenant tokens (`TENANT_REAL_ESTATE_ACCESS_TOKEN`, `TENANT_PRESCHOOL_ACCESS_TOKEN`, `TENANT_CLINIC_ACCESS_TOKEN`).
+2. In `.env`, set `WHATSAPP_MODE=live`, configure `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, and either a shared System User token (`WHATSAPP_ACCESS_TOKEN`) or per-tenant tokens (`TENANT_REAL_ESTATE_ACCESS_TOKEN`, `TENANT_PRESCHOOL_ACCESS_TOKEN`, `TENANT_CLINIC_ACCESS_TOKEN`). For live hotel advances also configure `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and the matching Razorpay webhook secret; voice transcription additionally uses `OPENAI_API_KEY`. Hotel manager WhatsApp alerts use `TENANT_HOTEL_DEMO_STAFF_WHATSAPP_NUMBER` or the configured staff alert webhook.
 3. Point each client's Meta WhatsApp Business App webhook to `https://bot.yourdomain.com/webhook` — the engine automatically routes every inbound message by `metadata.phone_number_id`.

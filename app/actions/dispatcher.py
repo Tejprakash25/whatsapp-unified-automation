@@ -8,6 +8,7 @@ from typing import Any, Dict, List
 from app.actions.base import ActionContext, ActionResult, BaseAction
 from app.actions.book_slot import BookSlotAction
 from app.actions.notify_staff import NotifyStaffAction
+from app.actions.payment_link import CreatePaymentLinkAction
 from app.actions.send_asset import SendAssetAction
 from app.actions.webhook_push import WebhookPushAction
 from app.database import SlotConflictError
@@ -24,6 +25,7 @@ class ActionDispatcher:
             "webhook_push": WebhookPushAction(),
             "send_asset": SendAssetAction(),
             "notify_staff": NotifyStaffAction(),
+            "create_payment_link": CreatePaymentLinkAction(),
         }
 
     def register(self, action: BaseAction) -> None:
@@ -60,7 +62,9 @@ class ActionDispatcher:
 
         if ctx.booking:
             ctx.db.update_booking_actions_log(
-                int(ctx.booking["id"]), [r.to_dict() for r in results]
+                ctx.tenant.tenant_id,
+                int(ctx.booking["id"]),
+                [r.to_dict() for r in results],
             )
             ctx.booking["actions_log"] = [r.to_dict() for r in results]
 

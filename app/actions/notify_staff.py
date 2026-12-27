@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from typing import Any, Dict
 
 import httpx
@@ -24,7 +25,13 @@ class NotifyStaffAction(BaseAction):
             or str(ctx.tenant.handoff.get("staff_alert_webhook_url", "")).strip()
             or ctx.settings.staff_alert_webhook_url
         )
-        staff_wa = str(action_cfg.get("staff_whatsapp_number", "")).strip()
+        staff_wa = str(
+            action_cfg.get("staff_whatsapp_number")
+            or ctx.tenant.handoff.get("staff_whatsapp_number", "")
+            or os.getenv(
+                f"TENANT_{ctx.tenant.tenant_id.upper()}_STAFF_WHATSAPP_NUMBER", ""
+            )
+        ).strip()
 
         alert_payload = {
             "event": event_name,

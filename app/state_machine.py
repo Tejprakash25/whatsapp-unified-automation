@@ -42,6 +42,7 @@ class ConversationEngine:
         text: str,
         interactive_id: Optional[str] = None,
         now: Optional[datetime] = None,
+        message_type: str = "text",
     ) -> None:
         clean_text = (text or "").strip()
         action_id = (interactive_id or "").strip()
@@ -52,7 +53,7 @@ class ConversationEngine:
             tenant_id=tenant.tenant_id,
             phone=phone,
             direction="inbound",
-            message_type="interactive" if action_id else "text",
+            message_type="interactive" if action_id else message_type,
             content=f"{clean_text} [id={action_id}]" if action_id else clean_text,
         )
 
@@ -71,6 +72,14 @@ class ConversationEngine:
                     tenant.tenant_id,
                     phone,
                 )
+            return
+
+        if message_type == "audio" and not clean_text:
+            await self.whatsapp.send_text(
+                tenant,
+                phone,
+                "I couldn't transcribe that voice note. Please send your request as text, or reply *Call me* and our team will get back to you.",
+            )
             return
 
         # 2. Instant Human Staff / Urgent Handoff trigger (works from ANY state)
@@ -248,16 +257,7 @@ class ConversationEngine:
             faq_id = action_id.split(":", 1)[1]
             faq = next((f for f in tenant.faqs if f["id"] == faq_id), None)
             if faq:
-                await self.whatsapp.send_buttons(
-                    tenant,
-                    phone,
-                    faq["answer"],
-                    buttons=[
-                        {"id": "btn_book", "title": book_btn},
-                        {"id": "btn_faqs", "title": "More FAQs"},
-                        {"id": "btn_handoff", "title": "Talk to Team"},
-                    ],
-                )
+                await self._send_faq_answer(tenant, phone, faq, book_btn)
                 return
 
         if action_id == "act_my_bookings" or "my booking" in lower or "my appointment" in lower:
@@ -274,19 +274,30 @@ class ConversationEngine:
 
         matched_faq = self._match_faq(tenant, lower)
         if matched_faq:
-            await self.whatsapp.send_buttons(
-                tenant,
-                phone,
-                matched_faq["answer"],
-                buttons=[
-                    {"id": "btn_book", "title": book_btn},
-                    {"id": "btn_faqs", "title": "More FAQs"},
-                    {"id": "btn_handoff", "title": "Talk to Team"},
-                ],
-            )
+            await self._send_faq_answer(tenant, phone, matched_faq, book_btn)
             return
 
         await self._send_main_menu(tenant, phone)
+
+    async def _send_faq_answer(
+        self,
+        tenant: TenantConfig,
+        phone: str,
+        faq: Dict[str, Any],
+        book_btn: str,
+    ) -> None:
+        await self.whatsapp.send_buttons(
+            tenant,
+            phone,
+            faq["answer"],
+            buttons=[
+                {"id": "btn_book", "title": book_btn},
+                {"id": "btn_faqs", "title": "More FAQs"},
+                {"id": "btn_handoff", "title": "Talk to Team"},
+            ],
+        )
+        for media_url in faq.get("media_urls", []):
+            await self.whatsapp.send_image(tenant, phone, str(media_url))
 
     # ------------------------------------------------------------------
     # Dynamic Config-Driven Intake Engine
@@ -612,6 +623,28 @@ class ConversationEngine:
 
         key = step["key"]
         collected[key] = parsed_value
+        checkout_key = tenant.pricing.get("check_out_key", "check_out")
+        checkin_key = tenant.pricing.get("check_in_key", "check_in")
+        if (
+            tenant.booking_mode == "inquiry_or_capacity"
+            and key == checkout_key
+            and checkin_key in collected
+            and parsed_value <= collected[checkin_key]
+        ):
+            collected.pop(key, None)
+            await self.whatsapp.send_text(
+                tenant, phone, "Check-out must be after check-in. Please enter another date."
+            )
+            return
+        handoff_threshold = step.get("validation", {}).get("handoff_if_gte")
+        if handoff_threshold is not None and float(parsed_value) >= float(handoff_threshold):
+            await self._trigger_handoff(
+                tenant,
+                phone,
+                f"{step['label']} reached configured staff-review threshold",
+                collected_data=collected,
+            )
+            return
         if key in {"full_name", "parent_name", "patient_name", "name"} and isinstance(parsed_value, str):
             self.db.update_contact_name(tenant.tenant_id, phone, parsed_value)
 
@@ -684,16 +717,15 @@ class ConversationEngine:
         if action_id == "btn_change_slot" or "change" in lower:
             slot_idx = next(
                 (i for i, s in enumerate(tenant.intake_steps) if s.get("field_type") == "slot"),
-                None,
+                0,
             )
-            if slot_idx is not None:
-                self.db.set_conversation(
-                    tenant.tenant_id, phone, "INTAKE", slot_idx, collected, meta
-                )
-                await self._prompt_current_step(
-                    tenant, phone, slot_idx, collected, meta, now=now
-                )
-                return
+            self.db.set_conversation(
+                tenant.tenant_id, phone, "INTAKE", slot_idx, collected, meta
+            )
+            await self._prompt_current_step(
+                tenant, phone, slot_idx, collected, meta, now=now
+            )
+            return
 
         if action_id == "btn_confirm_book" or lower in {"confirm", "yes", "ok"}:
             ctx = ActionContext(
@@ -708,6 +740,14 @@ class ConversationEngine:
             try:
                 await self.dispatcher.dispatch_all(ctx, tenant.post_intake_actions)
             except SlotConflictError:
+                if tenant.booking_mode == "inquiry_or_capacity":
+                    await self._trigger_handoff(
+                        tenant,
+                        phone,
+                        "Requested room capacity needs staff confirmation",
+                        collected_data=collected,
+                    )
+                    return
                 slot_idx = next(
                     (i for i, s in enumerate(tenant.intake_steps) if s.get("field_type") == "slot"),
                     0,
@@ -742,16 +782,37 @@ class ConversationEngine:
                 if booking and booking.get("start_iso")
                 else ""
             )
+            if booking and tenant.booking_mode == "inquiry_or_capacity":
+                checkin_key = tenant.pricing.get("check_in_key", "check_in")
+                checkout_key = tenant.pricing.get("check_out_key", "check_out")
+                time_line = (
+                    f"• *Stay:* {collected.get(checkin_key, '')} to "
+                    f"{collected.get(checkout_key, '')}\n"
+                )
+            awaiting_payment = bool(
+                booking and booking.get("payment_status") == "pending_advance"
+            )
+            title = (
+                "Reservation request received; payment is still needed"
+                if awaiting_payment
+                else f"{tenant.booking_label} Confirmed!"
+            )
+            payment_note = (
+                "Complete the advance payment link sent above to confirm your stay."
+                if awaiting_payment and booking.get("payment_ref")
+                else "Our team will help complete payment confirmation."
+                if awaiting_payment
+                else "Automated reminders are scheduled 24h and 2h prior. Reply *Reschedule* or *Cancel* anytime if your plans change."
+            )
             await self.whatsapp.send_text(
                 tenant,
                 phone,
                 (
-                    f"✅ *{tenant.booking_label} Confirmed!*\n\n"
+                    f"✅ *{title}*\n\n"
                     f"{ref_line}{res_line}{time_line}"
                     f"• *Location:* {biz.get('address', '')}\n"
                     f"• *Maps:* {biz.get('google_maps_url', '')}\n\n"
-                    f"Automated reminders are scheduled 24h and 2h prior. "
-                    f"Reply *Reschedule* or *Cancel* anytime if your plans change."
+                    f"{payment_note}"
                 ),
             )
             return
@@ -897,7 +958,9 @@ class ConversationEngine:
         event_id, sync_status = self.calendar_sync.update_event(
             tenant, updated, res.get("calendar_id", "primary")
         )
-        self.db.update_calendar_sync(updated["id"], event_id, sync_status)
+        self.db.update_calendar_sync(
+            tenant.tenant_id, updated["id"], event_id, sync_status
+        )
         self.db.clear_conversation(tenant.tenant_id, phone)
 
         await self.whatsapp.send_text(
@@ -984,7 +1047,11 @@ class ConversationEngine:
     # Instant Human Handoff + Staff Alerting via Modular Action
     # ------------------------------------------------------------------
     async def _trigger_handoff(
-        self, tenant: TenantConfig, phone: str, reason: str
+        self,
+        tenant: TenantConfig,
+        phone: str,
+        reason: str,
+        collected_data: Optional[Dict[str, Any]] = None,
     ) -> None:
         handoff_id = self.db.set_bot_paused(
             tenant.tenant_id, phone, paused=True, reason=reason
@@ -1018,7 +1085,7 @@ class ConversationEngine:
             whatsapp=self.whatsapp,
             calendar_sync=self.calendar_sync,
             phone=phone,
-            collected_data={},
+            collected_data=collected_data or {},
             extra={
                 "handoff_id": handoff_id,
                 "reason": reason,
