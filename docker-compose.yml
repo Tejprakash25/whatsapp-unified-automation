@@ -1,0 +1,18 @@
+services:
+  whatsapp-engine:
+    build: .
+    container_name: whatsapp-unified-automation
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./tenants:/app/tenants:ro
+      - ./credentials:/app/credentials:ro
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

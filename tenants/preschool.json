@@ -1,0 +1,158 @@
+{
+  "tenant_id": "preschool",
+  "niche": "preschool",
+  "phone_number_id": "100000000000002",
+  "business": {
+    "name": "Little Sprouts Montessori & Preschool",
+    "tagline": "Play-Based Montessori Early Learning · Ages 1.5 to 6 Years",
+    "timezone": "Asia/Kolkata",
+    "currency": "INR",
+    "currency_symbol": "₹",
+    "address": "Plot 18, Lane 4, Baner & Wakad Campuses, Pune, Maharashtra 411045",
+    "google_maps_url": "https://maps.google.com/?q=Baner+Pune+Preschool",
+    "reception_phone": "+91-20-6711-2244",
+    "booking_label": "Campus Tour",
+    "resource_label": "Campus",
+    "hours_display": "Mon–Fri: 8:30 AM – 4:30 PM | Sat: 9:30 AM – 1:30 PM (Campus tours by appointment)"
+  },
+  "scheduling": {
+    "default_slot_minutes": 30,
+    "booking_horizon_days": 30,
+    "min_lead_minutes": 30,
+    "max_suggestions": 4,
+    "reminder_offsets_hours": [24, 2]
+  },
+  "guardrails": [],
+  "resources": [
+    {
+      "id": "campus_baner",
+      "name": "Baner Main Campus",
+      "category": "Campuses",
+      "subtitle": "Plot 18, Lane 4, Baner · CCTV & Outdoor Sandpit",
+      "fee": 0,
+      "slot_minutes": 30,
+      "calendar_id": "primary",
+      "extra_info": "Feel free to bring your child along to explore our Montessori classroom!",
+      "schedule": {
+        "monday": [["09:30", "12:30"], ["14:30", "16:30"]],
+        "tuesday": [["09:30", "12:30"], ["14:30", "16:30"]],
+        "wednesday": [["09:30", "12:30"], ["14:30", "16:30"]],
+        "thursday": [["09:30", "12:30"], ["14:30", "16:30"]],
+        "friday": [["09:30", "12:30"], ["14:30", "16:30"]],
+        "saturday": [["09:30", "13:00"]]
+      }
+    },
+    {
+      "id": "campus_wakad",
+      "name": "Wakad Garden Campus",
+      "category": "Campuses",
+      "subtitle": "Near Datta Mandir Road, Wakad · Full-Day Daycare",
+      "fee": 0,
+      "slot_minutes": 30,
+      "calendar_id": "primary",
+      "extra_info": "Parking available inside campus gate. Meet our Center Head during the tour.",
+      "schedule": {
+        "monday": [["09:30", "12:30"], ["14:30", "16:30"]],
+        "tuesday": [["09:30", "12:30"], ["14:30", "16:30"]],
+        "wednesday": [["09:30", "12:30"], ["14:30", "16:30"]],
+        "thursday": [["09:30", "12:30"], ["14:30", "16:30"]],
+        "friday": [["09:30", "12:30"], ["14:30", "16:30"]],
+        "saturday": [["10:00", "13:00"]]
+      }
+    }
+  ],
+  "intake_steps": [
+    {
+      "key": "full_name",
+      "label": "Parent Full Name",
+      "field_type": "text",
+      "prompt": "Welcome! Please enter the *parent's full name*:",
+      "required": true,
+      "validation": { "min_length": 2 }
+    },
+    {
+      "key": "child_name",
+      "label": "Child's Name",
+      "field_type": "text",
+      "prompt": "What is your *child's name*?",
+      "required": true,
+      "validation": { "min_length": 2 }
+    },
+    {
+      "key": "child_age",
+      "label": "Child's Age (Years)",
+      "field_type": "number",
+      "prompt": "How old is your child in *years* (e.g., `2.5` or `4`)?",
+      "required": true,
+      "validation": { "min": 1, "max": 7 }
+    },
+    {
+      "key": "program",
+      "label": "Program",
+      "field_type": "choice",
+      "prompt": "Which *program* are you interested in?",
+      "required": true,
+      "options": [
+        { "id": "playgroup", "title": "Playgroup", "description": "Ages 1.5 – 2.5 yrs" },
+        { "id": "nursery", "title": "Nursery", "description": "Ages 2.5 – 3.5 yrs" },
+        { "id": "jr_kg", "title": "Jr. KG", "description": "Ages 3.5 – 4.5 yrs" },
+        { "id": "sr_kg", "title": "Sr. KG", "description": "Ages 4.5 – 6 yrs" }
+      ]
+    },
+    {
+      "key": "resource_id",
+      "label": "Preferred Campus",
+      "field_type": "resource",
+      "prompt": "Choose the *campus* you would like to tour:",
+      "required": true
+    },
+    {
+      "key": "slot",
+      "label": "Preferred Campus Tour Date & Time",
+      "field_type": "slot",
+      "prompt": "When would you like to visit for a *campus tour*? Type naturally (e.g., `tomorrow 10:30 AM`) or pick a slot:",
+      "required": true
+    }
+  ],
+  "post_intake_actions": [
+    { "type": "book_slot" },
+    {
+      "type": "send_asset",
+      "title": "Little Sprouts — 2026–27 Admissions Brochure & Fee Sheet (PDF)",
+      "url": "https://example.com/assets/little-sprouts-admissions-2026.pdf",
+      "caption": "We've attached our curriculum overview, safety standards, and annual fee breakdown ahead of your campus tour."
+    },
+    { "type": "webhook_push", "url": "" },
+    { "type": "notify_staff", "channel": "webhook", "url": "" }
+  ],
+  "faqs": [
+    {
+      "id": "fees",
+      "keywords": ["fee", "fees", "cost", "tuition", "charges", "admission", "installment"],
+      "question": "Fee Structure & Installments",
+      "answer": "💳 *Annual Tuition Fees (2026–27)*\n• Playgroup: ₹54,000 / year\n• Nursery: ₹62,000 / year\n• Jr. KG / Sr. KG: ₹68,000 / year\n• Optional Daycare (up to 6:30 PM): ₹5,500 / month\nFlexible quarterly installments are available with zero extra fee."
+    },
+    {
+      "id": "curriculum",
+      "keywords": ["curriculum", "montessori", "syllabus", "activities", "ratio", "teacher", "program"],
+      "question": "Curriculum & Teacher Ratio",
+      "answer": "📚 *Curriculum:* Authentic AMI-inspired Montessori blended with phonics, sensory play, storytelling, music, and outdoor gardening.\n👩‍🏫 *Ratio:* 1:8 teacher-to-child ratio with a dedicated female nanny in every classroom."
+    },
+    {
+      "id": "safety",
+      "keywords": ["safety", "cctv", "bus", "transport", "daycare", "timing", "hours"],
+      "question": "Safety, Timings & Transport",
+      "answer": "🛡️ *Safety & Timings:* 100% CCTV-monitored classrooms, child-safe rounded furniture, and verified staff.\n🕒 Preschool: 9:00 AM – 12:30 PM | Daycare: 8:30 AM – 6:30 PM (Mon–Fri).\n🚌 GPS-tracked van transport with female attendant available within 6 km."
+    }
+  ],
+  "handoff": {
+    "trigger_keywords": ["counselor", "principal", "reception", "human", "call me", "urgent", "talk to someone"],
+    "emergency_keywords": [],
+    "emergency_notice": "",
+    "staff_alert_webhook_url": ""
+  },
+  "whatsapp_templates": {
+    "reminder_24h": { "name": "littlesprouts_tour_reminder_24h", "language_code": "en" },
+    "reminder_2h": { "name": "littlesprouts_tour_reminder_2h", "language_code": "en" }
+  }
+}

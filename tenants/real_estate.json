@@ -1,0 +1,179 @@
+{
+  "tenant_id": "real_estate",
+  "niche": "real_estate",
+  "phone_number_id": "100000000000001",
+  "business": {
+    "name": "Skyline Realty Group",
+    "tagline": "Verified Residential Homes, Rentals & Guided Site Visits in Pune",
+    "timezone": "Asia/Kolkata",
+    "currency": "INR",
+    "currency_symbol": "₹",
+    "address": "Suite 402, Balewadi High Street Commercial, Pune, Maharashtra 411045",
+    "google_maps_url": "https://maps.google.com/?q=Balewadi+High+Street+Pune",
+    "reception_phone": "+91-20-6700-8811",
+    "booking_label": "Site Visit",
+    "resource_label": "Property Advisor",
+    "hours_display": "Mon–Sun: 9:30 AM – 7:30 PM (Site visits open all 7 days)"
+  },
+  "scheduling": {
+    "default_slot_minutes": 45,
+    "booking_horizon_days": 30,
+    "min_lead_minutes": 30,
+    "max_suggestions": 4,
+    "reminder_offsets_hours": [24, 2]
+  },
+  "guardrails": [
+    {
+      "id": "legal_financial_advice",
+      "patterns": [
+        "\\b(guarantee(d)? return|legal title guarantee|tax evasion|black money|cash component)\\b"
+      ],
+      "response": "I can share RERA details, pricing ranges, and schedule a guided site visit, but legal/tax verification must be reviewed with our licensed advisor or your attorney. Would you like to book a visit or speak with our team?"
+    }
+  ],
+  "resources": [
+    {
+      "id": "agent_rohan",
+      "name": "Rohan Deshmukh (West Pune)",
+      "category": "Sales Advisors",
+      "subtitle": "Baner · Balewadi · Wakad",
+      "fee": 0,
+      "slot_minutes": 45,
+      "calendar_id": "primary",
+      "extra_info": "Complimentary cab pickup available within 5 km on weekends.",
+      "schedule": {
+        "monday": [["10:00", "13:00"], ["15:00", "19:00"]],
+        "tuesday": [["10:00", "13:00"], ["15:00", "19:00"]],
+        "wednesday": [["10:00", "13:00"], ["15:00", "19:00"]],
+        "thursday": [["10:00", "13:00"], ["15:00", "19:00"]],
+        "friday": [["10:00", "13:00"], ["15:00", "19:00"]],
+        "saturday": [["09:30", "19:00"]],
+        "sunday": [["09:30", "18:00"]]
+      }
+    },
+    {
+      "id": "agent_meera",
+      "name": "Meera Nair (East Pune)",
+      "category": "Sales Advisors",
+      "subtitle": "Kharadi · Viman Nagar · Koregaon Park",
+      "fee": 0,
+      "slot_minutes": 45,
+      "calendar_id": "primary",
+      "extra_info": "Covers ready-to-move and RERA-registered under-construction towers.",
+      "schedule": {
+        "monday": [["10:00", "13:00"], ["15:00", "19:00"]],
+        "tuesday": [["10:00", "13:00"], ["15:00", "19:00"]],
+        "wednesday": [["10:00", "13:00"], ["15:00", "19:00"]],
+        "thursday": [["10:00", "13:00"], ["15:00", "19:00"]],
+        "friday": [["10:00", "13:00"], ["15:00", "19:00"]],
+        "saturday": [["10:00", "19:00"]],
+        "sunday": [["10:00", "18:00"]]
+      }
+    }
+  ],
+  "intake_steps": [
+    {
+      "key": "full_name",
+      "label": "Full Name",
+      "field_type": "text",
+      "prompt": "Please enter your *full name*:",
+      "required": true,
+      "validation": { "min_length": 2 }
+    },
+    {
+      "key": "intent",
+      "label": "Buy or Rent",
+      "field_type": "choice",
+      "prompt": "Are you looking to *Buy* or *Rent* a property?",
+      "required": true,
+      "options": [
+        { "id": "buy", "title": "Buy Property", "description": "Ready-to-move or new launch" },
+        { "id": "rent", "title": "Rent Property", "description": "Furnished or semi-furnished" }
+      ]
+    },
+    {
+      "key": "bhk",
+      "label": "Configuration (BHK)",
+      "field_type": "choice",
+      "prompt": "Which *BHK configuration* are you looking for?",
+      "required": true,
+      "options": [
+        { "id": "1bhk", "title": "1 BHK", "description": "Compact & studio options" },
+        { "id": "2bhk", "title": "2 BHK", "description": "750–1,050 sq.ft carpet" },
+        { "id": "3bhk", "title": "3 BHK", "description": "1,100–1,500 sq.ft carpet" },
+        { "id": "4bhk_plus", "title": "4+ BHK / Villa", "description": "Luxury & duplex homes" }
+      ]
+    },
+    {
+      "key": "budget",
+      "label": "Budget Range",
+      "field_type": "text",
+      "prompt": "What is your approximate *budget* (e.g., `85 Lakhs`, `1.4 Cr`, or `35k/month`)?",
+      "required": true,
+      "validation": { "min_length": 2 }
+    },
+    {
+      "key": "locality",
+      "label": "Preferred Locality",
+      "field_type": "text",
+      "prompt": "Which *locality / area* do you prefer (e.g., `Baner`, `Wakad`, `Kharadi`)?",
+      "required": true,
+      "validation": { "min_length": 2 }
+    },
+    {
+      "key": "resource_id",
+      "label": "Property Advisor",
+      "field_type": "resource",
+      "prompt": "Select the *Property Advisor* for your area to host your site visit:",
+      "required": true
+    },
+    {
+      "key": "slot",
+      "label": "Preferred Site Visit Date & Time",
+      "field_type": "slot",
+      "prompt": "When would you like to schedule your *site visit*? Type naturally (e.g., `tomorrow 11 AM`) or pick a slot:",
+      "required": true
+    }
+  ],
+  "post_intake_actions": [
+    { "type": "book_slot" },
+    {
+      "type": "send_asset",
+      "title": "Skyline Realty — Curated Floor Plans & Price Sheet (PDF)",
+      "url": "https://example.com/assets/skyline-realty-brochure-2026.pdf",
+      "caption": "Here is our latest brochure with RERA numbers, carpet areas, and sample floor plans ahead of your site visit."
+    },
+    { "type": "webhook_push", "url": "" },
+    { "type": "notify_staff", "channel": "webhook", "url": "" }
+  ],
+  "faqs": [
+    {
+      "id": "rera",
+      "keywords": ["rera", "approved", "verified", "legal", "possession"],
+      "question": "RERA & Possession Details",
+      "answer": "🏢 *RERA & Verification:* All projects listed by Skyline Realty Group are 100% MahaRERA-registered. We share official RERA IDs, carpet area sheets, and builder possession timelines before your site visit."
+    },
+    {
+      "id": "loans",
+      "keywords": ["loan", "emi", "bank", "finance", "down payment", "brokerage"],
+      "question": "Home Loans & Brokerage",
+      "answer": "🏦 *Home Loans & Fees:* Approved by HDFC, SBI, ICICI, and Axis Bank (up to 85% LTV). Zero brokerage on all primary builder inventory; 1-month rent standard brokerage on resale/rentals."
+    },
+    {
+      "id": "locations",
+      "keywords": ["area", "location", "locality", "office", "address", "baner", "kharadi"],
+      "question": "Areas Covered & Office",
+      "answer": "📍 *Coverage:* Baner, Balewadi, Wakad, Kharadi, Viman Nagar & Koregaon Park.\n🗺️ *Office:* Suite 402, Balewadi High Street, Pune\nhttps://maps.google.com/?q=Balewadi+High+Street+Pune"
+    }
+  ],
+  "handoff": {
+    "trigger_keywords": ["agent", "human", "call me", "talk to someone", "urgent", "reception", "broker", "manager"],
+    "emergency_keywords": [],
+    "emergency_notice": "",
+    "staff_alert_webhook_url": ""
+  },
+  "whatsapp_templates": {
+    "reminder_24h": { "name": "skyline_visit_reminder_24h", "language_code": "en" },
+    "reminder_2h": { "name": "skyline_visit_reminder_2h", "language_code": "en" }
+  }
+}

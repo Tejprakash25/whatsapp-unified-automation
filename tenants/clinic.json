@@ -1,0 +1,269 @@
+{
+  "tenant_id": "clinic",
+  "niche": "clinic",
+  "phone_number_id": "100000000000003",
+  "business": {
+    "name": "Apex Care Clinic & Diagnostics",
+    "tagline": "Multi-Specialty Outpatient Care & NABL-Aligned Diagnostics",
+    "timezone": "Asia/Kolkata",
+    "currency": "INR",
+    "currency_symbol": "₹",
+    "address": "2nd Floor, Baner Health Plaza, Near Jupiter Hospital Road, Baner, Pune, Maharashtra 411045",
+    "google_maps_url": "https://maps.google.com/?q=Baner+Pune+Maharashtra+411045",
+    "reception_phone": "+91-20-6789-4100",
+    "booking_label": "Appointment",
+    "resource_label": "Doctor / Diagnostic Test",
+    "hours_display": "Mon–Fri: 8:30 AM – 8:00 PM | Sat: 8:30 AM – 6:00 PM | Sun: 9:00 AM – 1:00 PM"
+  },
+  "scheduling": {
+    "default_slot_minutes": 30,
+    "booking_horizon_days": 30,
+    "min_lead_minutes": 30,
+    "max_suggestions": 4,
+    "reminder_offsets_hours": [24, 2]
+  },
+  "guardrails": [
+    {
+      "id": "no_medical_advice",
+      "patterns": [
+        "\\b(prescribe|prescription|dosage|dose|mg|antibiotic|medicine for|tablet for)\\b",
+        "\\b(diagnos(e|is)|do i have|is this cancer|is it serious|what disease)\\b",
+        "\\b(should i take|can i take|side effect|cure for|home remedy)\\b"
+      ],
+      "response": "⚕️ I can help with clinic information, lab prep instructions, and appointment scheduling, but I cannot provide medical advice, diagnoses, or prescriptions. Please consult a doctor."
+    }
+  ],
+  "resources": [
+    {
+      "id": "dr_mehta",
+      "name": "Dr. Rajesh Mehta",
+      "category": "Doctors (OPD)",
+      "subtitle": "General Medicine · MD · ₹700",
+      "fee": 700,
+      "slot_minutes": 20,
+      "calendar_id": "primary",
+      "extra_info": "",
+      "schedule": {
+        "monday": [["09:30", "13:30"], ["16:30", "19:30"]],
+        "tuesday": [["09:30", "13:30"], ["16:30", "19:30"]],
+        "wednesday": [["09:30", "13:30"], ["16:30", "19:30"]],
+        "thursday": [["09:30", "13:30"], ["16:30", "19:30"]],
+        "friday": [["09:30", "13:30"], ["16:30", "19:30"]],
+        "saturday": [["09:30", "13:30"]],
+        "sunday": [["09:30", "12:30"]]
+      }
+    },
+    {
+      "id": "dr_kulkarni",
+      "name": "Dr. Sneha Kulkarni",
+      "category": "Doctors (OPD)",
+      "subtitle": "Pediatrics · MD · ₹800",
+      "fee": 800,
+      "slot_minutes": 20,
+      "calendar_id": "primary",
+      "extra_info": "",
+      "schedule": {
+        "monday": [["10:00", "13:00"], ["17:00", "19:30"]],
+        "tuesday": [["10:00", "13:00"], ["17:00", "19:30"]],
+        "wednesday": [["10:00", "13:00"]],
+        "thursday": [["10:00", "13:00"], ["17:00", "19:30"]],
+        "friday": [["10:00", "13:00"], ["17:00", "19:30"]],
+        "saturday": [["10:00", "14:00"]]
+      }
+    },
+    {
+      "id": "dr_deshmukh",
+      "name": "Dr. Vikram Deshmukh",
+      "category": "Doctors (OPD)",
+      "subtitle": "Orthopedics · MS · ₹900",
+      "fee": 900,
+      "slot_minutes": 30,
+      "calendar_id": "primary",
+      "extra_info": "",
+      "schedule": {
+        "monday": [["11:00", "14:00"], ["17:30", "20:00"]],
+        "wednesday": [["11:00", "14:00"], ["17:30", "20:00"]],
+        "friday": [["11:00", "14:00"], ["17:30", "20:00"]],
+        "saturday": [["10:00", "13:00"]]
+      }
+    },
+    {
+      "id": "dr_iyer",
+      "name": "Dr. Ananya Iyer",
+      "category": "Doctors (OPD)",
+      "subtitle": "OB-GYN · MS · ₹850",
+      "fee": 850,
+      "slot_minutes": 30,
+      "calendar_id": "primary",
+      "extra_info": "",
+      "schedule": {
+        "tuesday": [["10:00", "13:30"], ["16:30", "19:30"]],
+        "thursday": [["10:00", "13:30"], ["16:30", "19:30"]],
+        "friday": [["10:00", "13:30"]],
+        "saturday": [["10:00", "13:30"]]
+      }
+    },
+    {
+      "id": "test_full_body",
+      "name": "Full Body Checkup (72)",
+      "category": "Diagnostics & Scans",
+      "subtitle": "₹1,999 · 10–12h fasting req.",
+      "fee": 1999,
+      "slot_minutes": 15,
+      "calendar_id": "primary",
+      "extra_info": "10–12 hours overnight fasting required. Plain water allowed; avoid tea, coffee, or milk.",
+      "schedule": {
+        "monday": [["08:30", "12:30"]],
+        "tuesday": [["08:30", "12:30"]],
+        "wednesday": [["08:30", "12:30"]],
+        "thursday": [["08:30", "12:30"]],
+        "friday": [["08:30", "12:30"]],
+        "saturday": [["08:30", "12:30"]],
+        "sunday": [["09:00", "12:00"]]
+      }
+    },
+    {
+      "id": "test_lipid_hba1c",
+      "name": "Lipid + HbA1c + FBS",
+      "category": "Diagnostics & Scans",
+      "subtitle": "₹1,150 · 10–12h fasting req.",
+      "fee": 1150,
+      "slot_minutes": 15,
+      "calendar_id": "primary",
+      "extra_info": "10–12 hours fasting required. Plain water permitted.",
+      "schedule": {
+        "monday": [["08:30", "12:30"]],
+        "tuesday": [["08:30", "12:30"]],
+        "wednesday": [["08:30", "12:30"]],
+        "thursday": [["08:30", "12:30"]],
+        "friday": [["08:30", "12:30"]],
+        "saturday": [["08:30", "12:30"]],
+        "sunday": [["09:00", "12:00"]]
+      }
+    },
+    {
+      "id": "test_thyroid",
+      "name": "Thyroid Profile (T3/T4/TSH)",
+      "category": "Diagnostics & Scans",
+      "subtitle": "₹550 · No fasting",
+      "fee": 550,
+      "slot_minutes": 15,
+      "calendar_id": "primary",
+      "extra_info": "No fasting required. Morning sample preferred before daily thyroid pill.",
+      "schedule": {
+        "monday": [["08:30", "18:00"]],
+        "tuesday": [["08:30", "18:00"]],
+        "wednesday": [["08:30", "18:00"]],
+        "thursday": [["08:30", "18:00"]],
+        "friday": [["08:30", "18:00"]],
+        "saturday": [["08:30", "16:00"]],
+        "sunday": [["09:00", "12:30"]]
+      }
+    },
+    {
+      "id": "test_usg_abdomen",
+      "name": "USG Whole Abdomen",
+      "category": "Diagnostics & Scans",
+      "subtitle": "₹1,400 · 6h fasting + full bladder",
+      "fee": 1400,
+      "slot_minutes": 30,
+      "calendar_id": "primary",
+      "extra_info": "6 hours fasting + drink 3–4 glasses of water 45 mins prior for a full bladder.",
+      "schedule": {
+        "monday": [["09:00", "13:00"], ["16:00", "19:00"]],
+        "tuesday": [["09:00", "13:00"], ["16:00", "19:00"]],
+        "wednesday": [["09:00", "13:00"], ["16:00", "19:00"]],
+        "thursday": [["09:00", "13:00"], ["16:00", "19:00"]],
+        "friday": [["09:00", "13:00"], ["16:00", "19:00"]],
+        "saturday": [["09:00", "13:00"]]
+      }
+    }
+  ],
+  "intake_steps": [
+    {
+      "key": "full_name",
+      "label": "Patient Full Name",
+      "field_type": "text",
+      "prompt": "Please enter the *patient's full name*:",
+      "required": true,
+      "validation": { "min_length": 2 }
+    },
+    {
+      "key": "age_gender",
+      "label": "Age & Gender",
+      "field_type": "text",
+      "prompt": "Please enter the patient's *age and gender* (e.g., `34 Female` or `45 Male`):",
+      "required": true,
+      "validation": { "regex": "\\b\\d{1,3}\\b" }
+    },
+    {
+      "key": "resource_id",
+      "label": "Doctor or Diagnostic Test",
+      "field_type": "resource",
+      "prompt": "Choose a *Doctor* or *Diagnostic Test* (or reply with the name):",
+      "required": true
+    },
+    {
+      "key": "slot",
+      "label": "Preferred Date & Time",
+      "field_type": "slot",
+      "prompt": "When would you like to visit? Type naturally (e.g., `tomorrow 10:30 AM`) or pick a slot:",
+      "required": true
+    },
+    {
+      "key": "notes",
+      "label": "Symptoms / Test Note",
+      "field_type": "text",
+      "prompt": "Briefly share the *reason for visit, symptoms, or doctor's note* (or reply `Skip`):",
+      "required": false,
+      "validation": { "allow_skip": true }
+    }
+  ],
+  "post_intake_actions": [
+    { "type": "book_slot" },
+    {
+      "type": "send_asset",
+      "title": "Apex Care — Patient Prep & Visit Checklist (PDF)",
+      "url": "https://example.com/assets/apex-care-visit-prep.pdf",
+      "caption": "Please review our diagnostic fasting rules and clinic arrival checklist before your visit."
+    },
+    { "type": "webhook_push", "url": "" },
+    { "type": "notify_staff", "channel": "webhook", "url": "" }
+  ],
+  "faqs": [
+    {
+      "id": "hours",
+      "keywords": ["hour", "timing", "open", "close", "sunday", "schedule"],
+      "question": "Clinic Timings",
+      "answer": "🕒 *Apex Care Clinic & Diagnostics Timings*\n• Mon–Fri: 8:30 AM – 8:00 PM\n• Saturday: 8:30 AM – 6:00 PM\n• Sunday: 9:00 AM – 1:00 PM (Diagnostics & General OPD)"
+    },
+    {
+      "id": "location",
+      "keywords": ["address", "location", "map", "where", "direction", "parking"],
+      "question": "Location & Directions",
+      "answer": "📍 *Address:* 2nd Floor, Baner Health Plaza, Near Jupiter Hospital Road, Baner, Pune 411045\n🗺️ *Maps:* https://maps.google.com/?q=Baner+Pune+Maharashtra+411045\n🚗 Free basement parking is available."
+    },
+    {
+      "id": "fees",
+      "keywords": ["fee", "cost", "price", "charge", "consultation", "payment", "upi"],
+      "question": "Consultation & Test Fees",
+      "answer": "💳 *Consultation Fees:* General Medicine ₹700 | Pediatrics ₹800 | OB-GYN ₹850 | Orthopedics ₹900.\n🧪 *Diagnostics:* Full Body ₹1,999 | Lipid+HbA1c ₹1,150 | Thyroid ₹550 | USG Abdomen ₹1,400.\nUPI, Cards & Cash accepted at reception."
+    },
+    {
+      "id": "fasting",
+      "keywords": ["fasting", "prep", "prepare", "water", "empty stomach", "ultrasound", "usg", "blood test"],
+      "question": "Lab & Scan Preparation",
+      "answer": "🧪 *Diagnostic Preparation Rules*\n• *Full Body / Lipid / Fasting Sugar:* 10–12 hours overnight fasting (plain water allowed).\n• *Thyroid Profile:* No fasting required.\n• *USG Whole Abdomen:* 6 hours fasting + drink 3–4 glasses of water 45 mins prior."
+    }
+  ],
+  "handoff": {
+    "trigger_keywords": ["reception", "human", "staff", "agent", "urgent", "emergency", "call me", "talk to someone"],
+    "emergency_keywords": ["chest pain", "heart attack", "unconscious", "not breathing", "severe bleeding", "stroke", "seizure", "emergency"],
+    "emergency_notice": "For medical emergencies (chest pain, severe breathing difficulty, heavy bleeding, or unconsciousness), please call 108 / 112 or visit the nearest hospital emergency room immediately.",
+    "staff_alert_webhook_url": ""
+  },
+  "whatsapp_templates": {
+    "reminder_24h": { "name": "clinic_appointment_reminder_24h", "language_code": "en" },
+    "reminder_2h": { "name": "clinic_appointment_reminder_2h", "language_code": "en" }
+  }
+}

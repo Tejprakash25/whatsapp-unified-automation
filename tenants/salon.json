@@ -1,0 +1,383 @@
+{
+  "tenant_id": "salon",
+  "niche": "salon",
+  "phone_number_id": "100000000000004",
+  "business": {
+    "name": "Aura Luxe Salon & Studio",
+    "tagline": "Unisex Hair, Skin, Bridal & Nail Studio in Pune",
+    "timezone": "Asia/Kolkata",
+    "currency": "INR",
+    "currency_symbol": "₹",
+    "address": "Ground Floor, Phoenix Galleria, Lane 7, Koregaon Park, Pune, Maharashtra 411001",
+    "google_maps_url": "https://maps.google.com/?q=Koregaon+Park+Pune+411001",
+    "reception_phone": "+91-20-6722-9900",
+    "booking_label": "Appointment",
+    "resource_label": "Stylist",
+    "hours_display": "Tue–Sun: 10:00 AM – 8:30 PM | Monday: Closed for Deep Sanitization"
+  },
+  "scheduling": {
+    "default_slot_minutes": 45,
+    "booking_horizon_days": 30,
+    "min_lead_minutes": 30,
+    "max_suggestions": 4,
+    "reminder_offsets_hours": [
+      24,
+      2
+    ]
+  },
+  "guardrails": [
+    {
+      "id": "skin_allergy_disclaimer",
+      "patterns": [
+        "\\b(skin infection|fungal|eczema|psoriasis|prescribe|dermatologist|medicated cream)\\b"
+      ],
+      "response": "We offer cosmetic hair, skin, and grooming services, but cannot diagnose or treat medical skin or scalp conditions. Please consult a dermatologist first, or tap *Talk to Team* for a gentle patch-test consultation."
+    }
+  ],
+  "resources": [
+    {
+      "id": "stylist_kabir",
+      "name": "Kabir Malhotra (Creative Dir.)",
+      "category": "Hair & Styling",
+      "subtitle": "Precision Cuts, Balayage & Keratin · Starts ₹900",
+      "fee": 900,
+      "slot_minutes": 45,
+      "calendar_id": "primary",
+      "extra_info": "Please arrive with dry, unstyled hair for color or keratin consultations.",
+      "schedule": {
+        "tuesday": [
+          [
+            "10:30",
+            "14:00"
+          ],
+          [
+            "15:00",
+            "20:00"
+          ]
+        ],
+        "wednesday": [
+          [
+            "10:30",
+            "14:00"
+          ],
+          [
+            "15:00",
+            "20:00"
+          ]
+        ],
+        "thursday": [
+          [
+            "10:30",
+            "14:00"
+          ],
+          [
+            "15:00",
+            "20:00"
+          ]
+        ],
+        "friday": [
+          [
+            "10:30",
+            "14:00"
+          ],
+          [
+            "15:00",
+            "20:00"
+          ]
+        ],
+        "saturday": [
+          [
+            "10:00",
+            "20:30"
+          ]
+        ],
+        "sunday": [
+          [
+            "10:00",
+            "20:00"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stylist_riya",
+      "name": "Riya Kulkarni (Skin & Bridal)",
+      "category": "Skin, Facials & Bridal",
+      "subtitle": "HydraFacial, De-Tan & Bridal Trials · Starts ₹1,800",
+      "fee": 1800,
+      "slot_minutes": 60,
+      "calendar_id": "primary",
+      "extra_info": "Avoid active retinol/AHA peels 48 hours before a facial or waxing appointment.",
+      "schedule": {
+        "tuesday": [
+          [
+            "10:00",
+            "14:00"
+          ],
+          [
+            "15:00",
+            "19:30"
+          ]
+        ],
+        "wednesday": [
+          [
+            "10:00",
+            "14:00"
+          ],
+          [
+            "15:00",
+            "19:30"
+          ]
+        ],
+        "thursday": [
+          [
+            "10:00",
+            "14:00"
+          ],
+          [
+            "15:00",
+            "19:30"
+          ]
+        ],
+        "friday": [
+          [
+            "10:00",
+            "14:00"
+          ],
+          [
+            "15:00",
+            "19:30"
+          ]
+        ],
+        "saturday": [
+          [
+            "10:00",
+            "20:00"
+          ]
+        ],
+        "sunday": [
+          [
+            "10:30",
+            "19:00"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stylist_tara",
+      "name": "Tara Singh (Nails & Spa)",
+      "category": "Nails & Grooming",
+      "subtitle": "Gel Extensions, Pedicure & Head Spa · Starts ₹750",
+      "fee": 750,
+      "slot_minutes": 45,
+      "calendar_id": "primary",
+      "extra_info": "Gel removal takes an extra 15 minutes — mention it in your notes if needed.",
+      "schedule": {
+        "tuesday": [
+          [
+            "10:30",
+            "19:30"
+          ]
+        ],
+        "wednesday": [
+          [
+            "10:30",
+            "19:30"
+          ]
+        ],
+        "thursday": [
+          [
+            "10:30",
+            "19:30"
+          ]
+        ],
+        "friday": [
+          [
+            "10:30",
+            "19:30"
+          ]
+        ],
+        "saturday": [
+          [
+            "10:00",
+            "20:30"
+          ]
+        ],
+        "sunday": [
+          [
+            "10:00",
+            "20:00"
+          ]
+        ]
+      }
+    }
+  ],
+  "intake_steps": [
+    {
+      "key": "full_name",
+      "label": "Client Full Name",
+      "field_type": "text",
+      "prompt": "Welcome! Please enter your *full name*:",
+      "required": true,
+      "validation": {
+        "min_length": 2
+      }
+    },
+    {
+      "key": "service_type",
+      "label": "Service Category",
+      "field_type": "choice",
+      "prompt": "Which *service* are you booking today?",
+      "required": true,
+      "options": [
+        {
+          "id": "haircut_color",
+          "title": "Haircut & Color",
+          "description": "Cut, blow-dry, balayage, keratin"
+        },
+        {
+          "id": "skin_facial",
+          "title": "Facial & Skin Care",
+          "description": "HydraFacial, cleanup, de-tan"
+        },
+        {
+          "id": "nails_spa",
+          "title": "Nails & Spa",
+          "description": "Manicure, pedicure, gel extensions"
+        },
+        {
+          "id": "bridal_makeup",
+          "title": "Bridal / Party Makeup",
+          "description": "HD/Airbrush & trial sessions"
+        }
+      ]
+    },
+    {
+      "key": "resource_id",
+      "label": "Preferred Stylist",
+      "field_type": "resource",
+      "prompt": "Choose your *Stylist / Specialist* (or reply with their name):",
+      "required": true
+    },
+    {
+      "key": "slot",
+      "label": "Preferred Date & Time",
+      "field_type": "slot",
+      "prompt": "When would you like to come in? Type naturally (e.g., `tomorrow 4 PM`) or pick a slot:",
+      "required": true
+    },
+    {
+      "key": "notes",
+      "label": "Style / Allergy Notes",
+      "field_type": "text",
+      "prompt": "Any *specific style request, hair length, or sensitivity notes* (or reply `Skip`):",
+      "required": false,
+      "validation": {
+        "allow_skip": true
+      }
+    }
+  ],
+  "post_intake_actions": [
+    {
+      "type": "book_slot"
+    },
+    {
+      "type": "send_asset",
+      "title": "Aura Luxe Salon — Service Menu & Bridal Packages (PDF)",
+      "url": "https://example.com/assets/aura-luxe-rate-card-2026.pdf",
+      "caption": "Here is our complete 2026 service menu, hair/skin prep tips, and bridal package guide."
+    },
+    {
+      "type": "webhook_push",
+      "url": ""
+    },
+    {
+      "type": "notify_staff",
+      "channel": "webhook",
+      "url": ""
+    }
+  ],
+  "faqs": [
+    {
+      "id": "hours",
+      "keywords": [
+        "hour",
+        "timing",
+        "open",
+        "close",
+        "monday",
+        "sunday",
+        "schedule"
+      ],
+      "question": "Salon Timings",
+      "answer": "🕒 *Aura Luxe Salon & Studio Timings*\n• Tue–Sun: 10:00 AM – 8:30 PM\n• Monday: Closed (Weekly deep sanitization)"
+    },
+    {
+      "id": "location",
+      "keywords": [
+        "address",
+        "location",
+        "map",
+        "where",
+        "direction",
+        "parking"
+      ],
+      "question": "Location & Parking",
+      "answer": "📍 *Address:* Ground Floor, Phoenix Galleria, Lane 7, Koregaon Park, Pune 411001\n🗺️ *Maps:* https://maps.google.com/?q=Koregaon+Park+Pune+411001\n🚗 Complimentary valet parking available at the main gate."
+    },
+    {
+      "id": "pricing",
+      "keywords": [
+        "price",
+        "cost",
+        "fee",
+        "rate",
+        "haircut",
+        "facial",
+        "keratin",
+        "bridal",
+        "package"
+      ],
+      "question": "Popular Services & Rates",
+      "answer": "💇 *Popular Services*\n• Haircut & Blow-Dry: ₹900\n• Global Color / Balayage: ₹4,500+\n• Keratin / Botox Treatment: ₹5,500+\n• HydraFacial Glow: ₹2,800\n• Gel Nail Extensions: ₹1,800\n• Bridal Makeup Package: ₹18,000+\n\nUPI, Cards, and Cash accepted at reception."
+    },
+    {
+      "id": "bridal",
+      "keywords": [
+        "bridal",
+        "bride",
+        "trial",
+        "home",
+        "makeup",
+        "group"
+      ],
+      "question": "Bridal Trials & Group Bookings",
+      "answer": "👰 *Bridal & Party Bookings:* Pre-bridal trials are available Tue–Fri with Riya Kulkarni. On-venue bridal makeup is available across Pune for groups of 3+. Type *Team* to speak with our bridal coordinator."
+    }
+  ],
+  "handoff": {
+    "trigger_keywords": [
+      "reception",
+      "human",
+      "staff",
+      "team",
+      "bridal coordinator",
+      "urgent",
+      "call me",
+      "talk to someone"
+    ],
+    "emergency_keywords": [],
+    "emergency_notice": "",
+    "staff_alert_webhook_url": ""
+  },
+  "whatsapp_templates": {
+    "reminder_24h": {
+      "name": "auraluxe_appt_reminder_24h",
+      "language_code": "en"
+    },
+    "reminder_2h": {
+      "name": "auraluxe_appt_reminder_2h",
+      "language_code": "en"
+    }
+  }
+}
