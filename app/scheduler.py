@@ -55,6 +55,7 @@ class ReminderScheduler:
         while not self._stop_event.is_set():
             try:
                 await self.process_due_reminders_once()
+                await self.process_expired_holds_once()
             except Exception as exc:
                 logger.exception("Error in reminder loop: %s", exc)
             try:
@@ -148,6 +149,40 @@ class ReminderScheduler:
                     }
                 )
 
+        return results
+
+    async def process_expired_holds_once(
+        self,
+        now_utc_iso: Optional[str] = None,
+        tenant_id: Optional[str] = None,
+    ) -> List[Dict[str, Any]]:
+        expired = self.db.expire_unpaid_holds(
+            now_iso=now_utc_iso,
+            tenant_id=tenant_id,
+        )
+        results: List[Dict[str, Any]] = []
+        for booking in expired:
+            tenant = self.registry.get(booking["tenant_id"])
+            if tenant:
+                contact = self.db.get_contact(
+                    booking["tenant_id"], booking["contact_phone"]
+                )
+                if not contact or not contact.get("bot_paused"):
+                    await self.whatsapp.send_text(
+                        tenant,
+                        booking["contact_phone"],
+                        (
+                            f"Your unpaid room hold *{booking['booking_ref']}* has expired. "
+                            "Please reply to check current availability and make a new booking request."
+                        ),
+                    )
+            results.append(
+                {
+                    "tenant_id": booking["tenant_id"],
+                    "booking_ref": booking["booking_ref"],
+                    "status": "expired",
+                }
+            )
         return results
 
     async def push_daily_summary_webhook(

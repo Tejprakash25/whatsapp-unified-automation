@@ -45,6 +45,64 @@ def verify_meta_signature(
     return hmac.compare_digest(provided_sig.encode("utf-8"), expected_sig.encode("ascii"))
 
 
+def extract_openbsp_messages(payload: Dict[str, Any]) -> List[Dict[str, Optional[str]]]:
+    """Normalize an OpenBSP webhook row or array into the shared inbound shape."""
+    rows: List[Any]
+    if isinstance(payload.get("data"), list):
+        rows = payload["data"]
+    elif isinstance(payload.get("data"), dict):
+        rows = [payload["data"]]
+    elif isinstance(payload.get("entity"), str) and isinstance(payload.get("action"), str):
+        rows = [payload]
+    else:
+        rows = [payload]
+
+    extracted: List[Dict[str, Optional[str]]] = []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        data = row.get("data") if isinstance(row.get("data"), dict) else row
+        if not isinstance(data, dict):
+            continue
+        direction = str(data.get("direction", "incoming")).lower()
+        sender = data.get("sender_address")
+        if direction != "incoming" or not sender:
+            continue
+        content = data.get("content", {})
+        if not isinstance(content, dict):
+            content = {}
+        content_type = str(content.get("type") or content.get("kind") or "text").lower()
+        text = str(content.get("text") or content.get("caption") or "")
+        mock_transcript = str(content.get("transcript") or "")
+        media_url = str(content.get("url") or content.get("media_url") or "")
+        if content_type in {"audio", "voice"}:
+            text = mock_transcript
+        elif content_type in {"image", "document", "media", "file"}:
+            text = text or (f"[Media: {media_url}]" if media_url else f"[{content_type} message]")
+        message_id = str(
+            data.get("external_id") or data.get("id") or data.get("message_id") or ""
+        )
+        organization_id = str(
+            data.get("organization_id") or data.get("openbsp_account_id") or ""
+        )
+        if message_id and sender:
+            extracted.append(
+                {
+                    "phone_number_id": str(data.get("organization_address") or ""),
+                    "message_id": message_id,
+                    "phone": str(sender),
+                    "text": text,
+                    "interactive_id": None,
+                    "message_type": content_type,
+                    "audio_id": str(content.get("id") or data.get("media_id") or ""),
+                    "mock_transcript": mock_transcript,
+                    "organization_id": organization_id,
+                    "media_url": media_url,
+                }
+            )
+    return extracted
+
+
 def extract_inbound_messages(payload: Dict[str, Any]) -> List[Dict[str, Optional[str]]]:
     """Extract normalized inbound WhatsApp messages + metadata.phone_number_id."""
     extracted: List[Dict[str, Optional[str]]] = []
@@ -367,6 +425,79 @@ def create_app(
             "tenants": sorted(set(resolved_tenants)),
         }
 
+    @app.post("/webhooks/openbsp")
+    async def receive_openbsp_webhook(
+        request: Request,
+        x_openbsp_webhook_secret: Optional[str] = Header(default=None),
+        x_tenant_id: Optional[str] = Header(default=None),
+    ) -> Dict[str, Any]:
+        if app_settings.whatsapp_mode == "live" and not app_settings.openbsp_webhook_secret:
+            raise HTTPException(status_code=503, detail="OpenBSP webhook secret is not configured")
+        raw_body = await request.body()
+        provided_secret = x_openbsp_webhook_secret or ""
+        if app_settings.openbsp_webhook_secret and not hmac.compare_digest(
+            provided_secret.encode("utf-8"),
+            app_settings.openbsp_webhook_secret.encode("utf-8"),
+        ):
+            raise HTTPException(status_code=401, detail="Invalid OpenBSP webhook secret")
+        try:
+            payload = json.loads(raw_body.decode("utf-8"))
+        except json.JSONDecodeError as exc:
+            raise HTTPException(status_code=400, detail="Invalid JSON payload") from exc
+        if not isinstance(payload, dict):
+            raise HTTPException(status_code=400, detail="Invalid webhook payload")
+
+        accepted = 0
+        duplicates = 0
+        resolved_tenants: List[str] = []
+        for item in extract_openbsp_messages(payload):
+            tenant = tenant_registry.resolve(
+                phone_number_id=item.get("phone_number_id"),
+                header_tenant_id=x_tenant_id,
+            )
+            if not tenant:
+                tenant = next(
+                    (
+                        candidate
+                        for candidate in tenant_registry.list_tenants()
+                        if candidate.openbsp_account_id
+                        and candidate.openbsp_account_id == item.get("organization_id")
+                    ),
+                    None,
+                )
+            if not tenant:
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"No tenant configured for OpenBSP organization={item.get('organization_id')}",
+                )
+            msg_id = item["message_id"] or ""
+            phone = item["phone"] or ""
+            if not db.claim_message_id(tenant.tenant_id, msg_id, phone):
+                duplicates += 1
+                continue
+            resolved_tenants.append(tenant.tenant_id)
+            accepted += 1
+            queued_item = {
+                "tenant": tenant,
+                "phone": phone,
+                "text": item["text"] or "",
+                "interactive_id": item.get("interactive_id"),
+                "message_type": item.get("message_type", "text"),
+                "audio_id": item.get("audio_id"),
+                "mock_transcript": item.get("mock_transcript"),
+            }
+            if app.state.webhook_queue is not None:
+                await app.state.webhook_queue.put(queued_item)
+            else:
+                await _process_inbound_item(queued_item)
+
+        return {
+            "status": "ok",
+            "accepted": accepted,
+            "duplicates_ignored": duplicates,
+            "tenants": sorted(set(resolved_tenants)),
+        }
+
     @app.post("/webhooks/razorpay")
     async def receive_razorpay_webhook(
         request: Request,
@@ -608,6 +739,17 @@ ul{{list-style:none;padding:0;margin:0;background:var(--surface);border-top:1px 
             f"Our {tenant.business['name']} team has completed your request. Automated WhatsApp assistance is active again — reply *Menu* anytime.",
         )
         return {"status": "resumed", "tenant_id": tenant.tenant_id, "phone": phone}
+
+    @app.post("/admin/holds/expire", dependencies=[Depends(require_admin)])
+    async def expire_unpaid_holds(
+        now_utc_iso: Optional[str] = None,
+        tenant_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        processed = await scheduler.process_expired_holds_once(
+            now_utc_iso=now_utc_iso,
+            tenant_id=tenant_id,
+        )
+        return {"processed_count": len(processed), "results": processed}
 
     @app.post("/admin/reminders/run", dependencies=[Depends(require_admin)])
     async def run_due_reminders(

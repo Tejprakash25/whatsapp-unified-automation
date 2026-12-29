@@ -103,6 +103,7 @@ class Database:
                     is_after_hours INTEGER NOT NULL DEFAULT 0,
                     booking_mode TEXT NOT NULL DEFAULT 'slot',
                     room_count INTEGER NOT NULL DEFAULT 1,
+                    payment_expires_at TEXT DEFAULT '',
                     created_at TEXT NOT NULL,
                     updated_at TEXT NOT NULL,
                     UNIQUE (tenant_id, booking_ref)
@@ -168,6 +169,7 @@ class Database:
                 "is_after_hours": "INTEGER NOT NULL DEFAULT 0",
                 "booking_mode": "TEXT NOT NULL DEFAULT 'slot'",
                 "room_count": "INTEGER NOT NULL DEFAULT 1",
+                "payment_expires_at": "TEXT DEFAULT ''",
             }
             for column, definition in migrations.items():
                 if column not in columns:
@@ -753,6 +755,7 @@ class Database:
         payment_status: str,
         advance_amount: int,
         total_amount: int,
+        payment_expires_at: str = "",
     ) -> Optional[Dict[str, Any]]:
         conn = self._connect()
         try:
@@ -761,7 +764,7 @@ class Database:
                 """
                 UPDATE leads_bookings
                 SET payment_ref = ?, payment_status = ?, advance_amount = ?,
-                    total_amount = ?, status = 'pending_payment', updated_at = ?
+                    total_amount = ?, payment_expires_at = ?, status = 'pending_payment', updated_at = ?
                 WHERE tenant_id = ? AND id = ?
                 """,
                 (
@@ -769,6 +772,7 @@ class Database:
                     payment_status,
                     advance_amount,
                     total_amount,
+                    payment_expires_at,
                     utc_now_iso(),
                     tenant_id,
                     booking_id,
@@ -780,6 +784,56 @@ class Database:
             ).fetchone()
             conn.execute("COMMIT;")
             return self._hydrate_booking(dict(row)) if row else None
+        except Exception:
+            if conn.in_transaction:
+                conn.execute("ROLLBACK;")
+            raise
+        finally:
+            conn.close()
+
+    def expire_unpaid_holds(
+        self,
+        now_iso: Optional[str] = None,
+        tenant_id: Optional[str] = None,
+    ) -> List[Dict[str, Any]]:
+        cutoff = now_iso or utc_now_iso()
+        conn = self._connect()
+        try:
+            conn.execute("BEGIN IMMEDIATE;")
+            tenant_clause = " AND tenant_id = ?" if tenant_id else ""
+            params: List[Any] = [cutoff]
+            if tenant_id:
+                params.append(tenant_id)
+            rows = conn.execute(
+                f"""
+                SELECT * FROM leads_bookings
+                WHERE payment_status = 'pending_advance'
+                  AND payment_expires_at != ''
+                  AND payment_expires_at <= ?
+                  {tenant_clause}
+                ORDER BY payment_expires_at ASC
+                """,
+                tuple(params),
+            ).fetchall()
+            expired: List[Dict[str, Any]] = []
+            for row in rows:
+                expired_row = conn.execute(
+                    """
+                    UPDATE leads_bookings
+                    SET status = 'expired', payment_status = 'expired', updated_at = ?
+                    WHERE id = ? AND tenant_id = ?
+                      AND payment_status = 'pending_advance'
+                    """,
+                    (cutoff, row["id"], row["tenant_id"]),
+                )
+                if expired_row.rowcount == 1:
+                    updated = conn.execute(
+                        "SELECT * FROM leads_bookings WHERE id = ? AND tenant_id = ?",
+                        (row["id"], row["tenant_id"]),
+                    ).fetchone()
+                    expired.append(self._hydrate_booking(dict(updated)))
+            conn.execute("COMMIT;")
+            return expired
         except Exception:
             if conn.in_transaction:
                 conn.execute("ROLLBACK;")

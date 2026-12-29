@@ -117,6 +117,8 @@ All admin routes require `-H "X-Admin-Key: <ADMIN_API_KEY>"` and accept `?tenant
 - `POST /admin/handoffs/{phone}/resume?tenant_id=preschool` — Resume bot replies after staff finishes chatting
 - `POST /admin/reminders/run?tenant_id=real_estate` — Trigger due reminder dispatch on demand
 - `POST /webhooks/razorpay` — Verify Razorpay payment-link events using `RAZORPAY_WEBHOOK_SECRET`
+- `POST /webhooks/openbsp` — Receive hosted OpenBSP message rows; authenticate with `X-OpenBSP-Webhook-Secret`
+- `POST /admin/holds/expire` — Expire unpaid room holds immediately for the selected tenant
 
 ---
 
@@ -126,5 +128,5 @@ All admin routes require `-H "X-Admin-Key: <ADMIN_API_KEY>"` and accept `?tenant
 docker compose up -d --build
 ```
 1. Place Nginx or Caddy in front of port `8000` with HTTPS enabled.
-2. In `.env`, set `WHATSAPP_MODE=live`, configure `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, and either a shared System User token (`WHATSAPP_ACCESS_TOKEN`) or per-tenant tokens (`TENANT_REAL_ESTATE_ACCESS_TOKEN`, `TENANT_PRESCHOOL_ACCESS_TOKEN`, `TENANT_CLINIC_ACCESS_TOKEN`). For live hotel advances also configure `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and the matching Razorpay webhook secret; voice transcription additionally uses `OPENAI_API_KEY`. Hotel manager WhatsApp alerts use `TENANT_HOTEL_DEMO_STAFF_WHATSAPP_NUMBER` or the configured staff alert webhook.
+2. In `.env`, set `WHATSAPP_MODE=live`, configure `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, and either a shared System User token (`WHATSAPP_ACCESS_TOKEN`) or per-tenant tokens (`TENANT_REAL_ESTATE_ACCESS_TOKEN`, `TENANT_PRESCHOOL_ACCESS_TOKEN`, `TENANT_CLINIC_ACCESS_TOKEN`). For the hosted OpenBSP pilot set `WHATSAPP_PROVIDER=openbsp`, `OPENBSP_BASE_URL`, `OPENBSP_ANON_KEY`, `OPENBSP_API_KEY`, and `OPENBSP_WEBHOOK_SECRET`, then map each tenant's `openbsp_account_id` in its JSON config and register `POST /webhooks/openbsp`. For live hotel advances also configure `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and the matching Razorpay webhook secret; voice transcription additionally uses `OPENAI_API_KEY`. Hotel manager WhatsApp alerts use `TENANT_HOTEL_DEMO_STAFF_WHATSAPP_NUMBER` or the configured staff alert webhook.
 3. Point each client's Meta WhatsApp Business App webhook to `https://bot.yourdomain.com/webhook` — the engine automatically routes every inbound message by `metadata.phone_number_id`.

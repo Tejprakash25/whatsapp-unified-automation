@@ -50,6 +50,11 @@ class AppSettings:
     razorpay_key_secret: str = ""
     razorpay_webhook_secret: str = ""
     openai_api_key: str = ""
+    whatsapp_provider: str = "meta"
+    openbsp_base_url: str = ""
+    openbsp_anon_key: str = ""
+    openbsp_api_key: str = ""
+    openbsp_webhook_secret: str = ""
 
     @classmethod
     def from_env(cls, env_file: Optional[str] = ".env") -> "AppSettings":
@@ -57,6 +62,11 @@ class AppSettings:
             _load_dotenv_file(Path(env_file))
         return cls(
             whatsapp_mode=os.getenv("WHATSAPP_MODE", "mock").strip().lower(),
+            whatsapp_provider=os.getenv("WHATSAPP_PROVIDER", "meta").strip().lower(),
+            openbsp_base_url=os.getenv("OPENBSP_BASE_URL", "").rstrip("/"),
+            openbsp_anon_key=os.getenv("OPENBSP_ANON_KEY", "").strip(),
+            openbsp_api_key=os.getenv("OPENBSP_API_KEY", "").strip(),
+            openbsp_webhook_secret=os.getenv("OPENBSP_WEBHOOK_SECRET", "").strip(),
             tenants_dir=os.getenv("TENANTS_DIR", "tenants"),
             default_tenant_id=os.getenv("DEFAULT_TENANT_ID", "clinic").strip(),
             database_path=os.getenv("DATABASE_PATH", "data/unified_bot.db"),
@@ -111,6 +121,7 @@ class TenantConfig:
         self.tenant_id: str = str(raw["tenant_id"]).strip()
         self.niche: str = str(raw.get("niche", "general"))
         self.phone_number_id: str = str(raw.get("phone_number_id", "")).strip()
+        self.openbsp_account_id: str = str(raw.get("openbsp_account_id", "")).strip()
         self.business: Dict[str, Any] = raw["business"]
         self.scheduling: Dict[str, Any] = raw.get("scheduling", {})
         self.booking_mode: str = str(raw.get("booking_mode", "slot"))

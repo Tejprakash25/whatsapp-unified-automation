@@ -28,7 +28,8 @@
   },
   "payment": {
     "provider": "razorpay",
-    "advance_percent": 25
+    "advance_percent": 25,
+    "hold_minutes": 45
   },
   "guardrails": [],
   "resources": [

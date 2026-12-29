@@ -39,6 +39,69 @@ class WhatsAppClient:
     def is_mock(self) -> bool:
         return self.settings.whatsapp_mode != "live"
 
+    async def _dispatch_openbsp(
+        self,
+        tenant: TenantConfig,
+        to_phone: str,
+        message_type: str,
+        summary_text: str,
+        payload: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        meta_payload = payload
+        content: Dict[str, Any] = {
+            "version": "1",
+            "type": "text",
+            "kind": "text",
+            "text": summary_text,
+        }
+        if message_type == "image":
+            image = meta_payload.get("image", {})
+            content = {
+                "version": "1",
+                "type": "image",
+                "kind": "image",
+                "url": image.get("link", ""),
+                "caption": image.get("caption", ""),
+            }
+        elif message_type == "document":
+            document = meta_payload.get("document", {})
+            content = {
+                "version": "1",
+                "type": "document",
+                "kind": "document",
+                "url": document.get("link", ""),
+                "filename": document.get("filename", ""),
+                "caption": document.get("caption", ""),
+            }
+        elif message_type in {"interactive_buttons", "interactive_list"}:
+            content["text"] = summary_text[:4096]
+
+        row = {
+            "organization_id": tenant.openbsp_account_id,
+            "organization_address": tenant.phone_number_id,
+            "conversation_address": to_phone,
+            "service": "whatsapp",
+            "content": content,
+        }
+        if not tenant.openbsp_account_id:
+            raise ValueError(f"openbsp_account_id is missing for tenant {tenant.tenant_id}")
+        if not self.settings.openbsp_base_url:
+            raise ValueError("OPENBSP_BASE_URL is not configured")
+
+        headers = {
+            "apikey": self.settings.openbsp_anon_key,
+            "api-key": self.settings.openbsp_api_key,
+            "Content-Type": "application/json",
+        }
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            response = await client.post(
+                f"{self.settings.openbsp_base_url}/rest/v1/messages",
+                headers=headers,
+                json=row,
+            )
+            response.raise_for_status()
+            return response.json()
+
     async def _dispatch(
         self,
         tenant: TenantConfig,
@@ -59,6 +122,7 @@ class WhatsAppClient:
         if self.is_mock:
             record = {
                 "mode": "mock",
+                "provider": self.settings.whatsapp_provider,
                 "tenant_id": tenant.tenant_id,
                 "phone_number_id": tenant.phone_number_id,
                 "to": to_phone,
@@ -77,8 +141,14 @@ class WhatsAppClient:
             return {
                 "messaging_product": "whatsapp",
                 "mock": True,
+                "provider": self.settings.whatsapp_provider,
                 "messages": [{"id": f"wamid.mock.{tenant.tenant_id}"}],
             }
+
+        if self.settings.whatsapp_provider == "openbsp":
+            return await self._dispatch_openbsp(
+                tenant, to_phone, message_type, summary_text, payload
+            )
 
         token = self.settings.get_whatsapp_token_for_tenant(tenant.tenant_id)
         url = (

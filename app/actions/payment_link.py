@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict
 from urllib.parse import urlencode
 
@@ -27,6 +28,10 @@ class CreatePaymentLinkAction(BaseAction):
         booking_ref = str(ctx.booking["booking_ref"])
         provider = str(action_cfg.get("provider", payment_cfg.get("provider", "razorpay"))).lower()
         payment_ref = booking_ref
+        hold_minutes = int(ctx.tenant.payment.get("hold_minutes", 45))
+        payment_expires_at = (
+            datetime.now(timezone.utc) + timedelta(minutes=hold_minutes)
+        ).isoformat()
 
         if ctx.whatsapp.is_mock:
             payment_url = f"https://rzp.io/i/mock-{uuid.uuid4().hex[:10]}"
@@ -75,6 +80,7 @@ class CreatePaymentLinkAction(BaseAction):
             "pending_advance",
             advance_amount,
             total_amount,
+            payment_expires_at,
         )
         if saved:
             ctx.booking.update(saved)
